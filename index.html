@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Fahrrapport">
 <style id="css">
 /* VOICE: practical, calm, a driver's logbook – quick to fill in on the phone after a shift
-   IDEA: the blue Kleinrath rapport booklet page – blue rules, pale-blue writing stripes
+   IDEA: the blue rapport booklet page – blue rules, pale-blue writing stripes
    PICTURE: the month's sheet of trips itself, under a solid blue band with the running total
    COLOUR and TYPE: form blue #1c64d4, stripe blue, white paper; Barlow + Barlow Semi Condensed figures
    LAYOUT: blue band (month, total) → entry form + sheet left, calendar/exports/profile right; stacks under 900px */
@@ -603,7 +603,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ICO={copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 
 const wohnort=()=>[S.profil.plz,S.profil.ort].map(x=>(x||'').trim()).filter(Boolean).join(' ');
-const DEF={v:1,updated:0,month:'',fmt:'dez',profil:{name:'',vorname:'',plz:'',ort:'',wohnort:'',auto:'',schule:''},entries:[],hidden:[]};
+const DEF={v:1,updated:0,month:'',fmt:'dez',profil:{name:'',vorname:'',plz:'',ort:'',wohnort:'',auto:'',schule:'',firma:''},entries:[],hidden:[]};
 const norm=o=>{const s=Object.assign({},DEF,o||{});{const p=Object.assign({},DEF.profil,s.profil);if(!p.plz&&!p.ort&&p.wohnort){const m=/^\s*(\d{4,5})\s+(.+)$/.exec(p.wohnort);if(m){p.plz=m[1];p.ort=m[2].trim()}else p.ort=p.wohnort.trim()}s.profil=p}s.hidden=Array.isArray(s.hidden)?s.hidden.slice():[];s.xmap=s.xmap&&typeof s.xmap==='object'?Object.assign({},s.xmap):{};s.locked=s.locked&&typeof s.locked==='object'?Object.assign({},s.locked):{};s.xs=s.xs&&typeof s.xs==='object'?JSON.parse(JSON.stringify(s.xs)):{};s.profil=Object.assign({},DEF.profil,s.profil);s.entries=Array.isArray(s.entries)?s.entries.filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)):[];s.entries.forEach(e=>{if(e.s==null)e.s=s.profil.schule||'';if(!Array.isArray(e.st))e.st=[]});return s};
 let S;try{S=norm(JSON.parse($('#state').textContent))}catch(e){S=norm()}
 let capsDone=false,storeOk=true,lastDel=null;try{localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){storeOk=false}
@@ -677,10 +677,10 @@ function render(){pendR=false;const LK=isLocked(S.month);
  <section class="card" id="xlCard"></section>
  <section class="card" id="lockCard"><h2>Monat abschliessen</h2><div>${LK?`<p class="hint" style="margin:0 0 8px">✓ Abgeschlossen am ${new Date(S.locked[S.month]).toLocaleDateString('de-CH')}. Die Fahrten dieses Monats sind gesperrt.</p>${unlockAsk?`<p class="warn" style="margin:0 0 8px">Wirklich wieder öffnen? Danach lassen sich die Fahrten wieder ändern.</p><div class="fbtn"><button type="button" class="pri" data-fa="unlock">Ja, wieder öffnen</button><button type="button" data-fa="unlockno">Abbrechen</button></div>`:`<div class="fbtn"><button type="button" data-fa="unlock">Monat wieder öffnen</button></div>`}`:`<p class="hint" style="margin:0 0 8px">Nach dem Abgeben abschliessen – dann lassen sich die Fahrten des ${mLabel(S.month)} nicht mehr aus Versehen ändern.</p><div class="fbtn"><button type="button" data-fa="lock">Monat abschliessen</button></div>`}</div></section>
  <details class="card" id="pfDet"${(pfOpen??pEmpty)?' open':''}><summary><h2>Angaben auf dem Rapport</h2></summary><div class="pf">
-  ${[['name','Name'],['vorname','Vorname'],['plz','PLZ'],['ort','Wohnort'],['auto','Auto Nr.']].map(([k,l])=>`<label class="f"><span>${l}</span><input id="p-${k}" data-p="${k}" value="${esc(P[k])}"${k==='plz'?' inputmode="numeric" maxlength="5" placeholder="z.B. 3000"':k==='ort'?' placeholder="z.B. Bern"':''}></label>`).join('')}
+  ${[['name','Name'],['vorname','Vorname'],['plz','PLZ'],['ort','Wohnort'],['auto','Auto Nr.'],['firma','Arbeitgeber (Titel im PDF-Rapport)']].map(([k,l])=>`<label class="f"><span>${l}</span><input id="p-${k}" data-p="${k}" value="${esc(P[k])}"${k==='plz'?' inputmode="numeric" maxlength="5" placeholder="z.B. 3000"':k==='ort'?' placeholder="z.B. Bern"':k==='firma'?' placeholder="z.B. Muster Transport AG"':''}></label>`).join('')}
  </div></details>
  <details class="card" id="pdfDet"${pdfOpen?' open':''}><summary><h2>PDF-Rapporte und Backup</h2></summary><div class="exp">
-  <div><p class="sh" style="margin-top:12px">Kleinrath AG – Rapport, ein PDF pro Schule</p>${sc.length?`<ul class="sl">${sc.map((r,i)=>`<li><b>${r.s?esc(r.s):'Ohne Schule'}</b><small>${hm(r.min)} Std. · ${fkm(r.km)} km · ${r.n} Fahrt${r.n===1?'':'en'}</small><button type="button" data-pdfk="${i}">PDF</button></li>`).join('')}</ul>${sc.length>1?`<button type="button" id="pdfAll"><b>Alle ${sc.length} Schulen herunterladen</b><small>Eine Datei pro Schule, nacheinander</small></button>`:''}`:`<p class="hint" style="margin:0">Sobald du Fahrten einträgst, erscheint hier jede Schule mit eigenem Rapport.</p>`}</div>
+  <div><p class="sh" style="margin-top:12px">${S.profil.firma?esc(S.profil.firma)+' – ':''}Rapport, ein PDF pro Schule</p>${sc.length?`<ul class="sl">${sc.map((r,i)=>`<li><b>${r.s?esc(r.s):'Ohne Schule'}</b><small>${hm(r.min)} Std. · ${fkm(r.km)} km · ${r.n} Fahrt${r.n===1?'':'en'}</small><button type="button" data-pdfk="${i}">PDF</button></li>`).join('')}</ul>${sc.length>1?`<button type="button" id="pdfAll"><b>Alle ${sc.length} Schulen herunterladen</b><small>Eine Datei pro Schule, nacheinander</small></button>`:''}`:`<p class="hint" style="margin:0">Sobald du Fahrten einträgst, erscheint hier jede Schule mit eigenem Rapport.</p>`}</div>
   <button type="button" id="pdfZ"><b>Rapport-Blatt Zwischenverdienst</b><small>Stunden pro Tag 1–31, Monatstotal · PDF</small></button></div>
   <div class="seg" role="group"><span>Stunden auf dem Zwischenverdienst-Blatt:</span><button type="button" data-fmt="dez" aria-pressed="${S.fmt==='dez'}">Dezimal (2.75)</button><button type="button" data-fmt="hm" aria-pressed="${S.fmt==='hm'}">Std:Min (2:45)</button></div>
   <p class="hint" style="margin:14px 0 0">Deine Einträge bleiben nur in diesem Browser auf diesem Computer. Speichere ab und zu ein Backup – falls du den Browserverlauf löschst, kannst du damit alles wiederherstellen.</p><div class="bk"><button type="button" class="lnk" id="bkSave">Backup speichern</button><label class="lnk">Backup laden<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
@@ -733,7 +733,7 @@ const ORT=()=>{try{return localStorage.getItem('fahrrapport-ort')||'Cloud'}catch
 const mSync=()=>{try{return +localStorage.getItem('fahrrapport-msync')||0}catch(e){return 0}};
 const setMSync=v=>{try{localStorage.setItem('fahrrapport-msync',String(v))}catch(e){}};
 let mPending=null;
-const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker),MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),VER='0.19 · 14.12.2026';
+const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker),MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),VER='0.20 · 15.12.2026';
 const MAN=()=>!FS||(MOB&&fhState!=='ok');
 let fh=null,fhName='',fhState='none',fBase=0,wT=null,fErr='',fConf=null,writing=false;
 const idb=(mode,fn)=>new Promise((res,rej)=>{let r;try{r=indexedDB.open('fahrrapport',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}};r.onerror=()=>rej(r.error)});
@@ -877,7 +877,7 @@ function pdfK(school){school=school||'';const doc=newPdf();if(!doc)return;
   lab('Monat+Jahr:',X,33);val(mLabel(S.month),X+25,32.5);doc.line(X+24,34,X+70,34);
   lab('Auto Nr.:',X+74,33);val(P.auto,X+92,32.5);doc.line(X+91,34,X+112,34);
   doc.setFillColor(...ST);doc.setLineWidth(.6);doc.rect(X+116,14,64,24,'FD');
-  doc.setTextColor(...B);font('bolditalic',12.5);doc.text('Kleinrath AG - RAPPORT',X+119,21);
+  doc.setTextColor(...B);font('bolditalic',12.5);{const tt=((S.profil.firma||'').trim()?S.profil.firma.trim()+' - ':'')+'RAPPORT';let fs=12.5;while(doc.getTextWidth(tt)>60&&fs>7){fs-=.5;doc.setFontSize(fs)}doc.text(tt,X+119,21)}
   font('italic',9);doc.text('Schule:',X+119,27);val(doc.splitTextToSize(school,58)[0]||'',X+119,34);
   if(pages.length>1){doc.setTextColor(...B);font('normal',8);doc.text(`Seite ${p+1}/${pages.length}`,X+180,42,{align:'right'})}
   const T=44,H=7,F=T+H+AV;
@@ -903,7 +903,7 @@ function pdfK(school){school=school||'';const doc=newPdf();if(!doc)return;
    font('normal',9);doc.setTextColor(...B);doc.text(`Total km: ${fkm(km)}  ·  Fahrten: ${es.length}${nx?`  ·  Ausgefallene Stationen: ${nx}`:''}`,X,F+16)}
   else{doc.setTextColor(...B);font('italic',9);doc.text('Fortsetzung auf der nächsten Seite',xs[2]-4,F+6.6,{align:'right'})}
   doc.setLineWidth(.35);doc.line(xs[4],F,xs[4],F+10)});
- return saveFile(`Kleinrath-Rapport_${S.month}_${slug(school)}.pdf`,doc.output('blob'))}
+ return saveFile(`Rapport_${S.month}_${slug(school)}.pdf`,doc.output('blob'))}
 
 function pdfZ(){const doc=newPdf();if(!doc)return;
  const X=15,days=byDay(monthEntries()),n=dim(S.month),tot=Object.values(days).reduce((a,b)=>a+b,0);
