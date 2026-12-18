@@ -669,7 +669,7 @@
   let mPending = null;
   const FS = !!(window.showSaveFilePicker && window.showOpenFilePicker),
     MOB = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
-    VER = '0.24 · 18.12.2026';
+    VER = '0.25 · 18.12.2026';
   const MAN = () => !FS || (MOB && fhState !== 'ok');
   let fh = null,
     fhName = '',
@@ -2070,7 +2070,7 @@
       const cx = st.getElementsByTagNameNS(XNS, 'cellXfs')[0];
       xfs = cx ? [...cx.children].map(x => +x.getAttribute('fontId') || 0) : [];
     }
-    xFonts = { fonts, xfs };
+    xFonts = { fonts, xfs, st, tint: {}, dirty: false };
     return {
       zip,
       wb,
@@ -2196,6 +2196,44 @@
     const m = /^(\d{1,2}):(\d{2})/.exec(s || '');
     return m ? Math.round((+m[1] + +m[2] / 100) * 100) / 100 : null;
   };
+  /**
+   * Zahl in einer anderen Schriftfarbe zeigen (km, Von, Bis bei Extrafahrt, Tour usw., wie im Blatt REGELN).
+   * Zahlen lassen sich nur über den Zellstil färben: Schrift und Stil der Zelle werden kopiert, die Farbe
+   * gesetzt und beides in styles.xml angehängt (pro Stil und Farbe nur einmal).
+   */
+  function xTintStyle(s, rgb) {
+    const F = xFonts,
+      key = s + '|' + rgb;
+    if (F.tint[key] != null) return F.tint[key];
+    const st = F.st,
+      fontsEl = st && st.getElementsByTagNameNS(XNS, 'fonts')[0],
+      cx = st && st.getElementsByTagNameNS(XNS, 'cellXfs')[0],
+      xf = cx && cx.children[s];
+    if (!xf || !fontsEl) return s;
+    const fid = +xf.getAttribute('fontId') || 0,
+      font = fontsEl.children[fid].cloneNode(true);
+    [...font.children].filter(e => e.localName === 'color').forEach(e => font.removeChild(e));
+    const col = st.createElementNS(XNS, 'color');
+    col.setAttribute('rgb', rgb);
+    // Reihenfolge laut Excel-Schema: … sz, color, name, family, charset, scheme
+    const after = [...font.children].find(e => ['name', 'family', 'charset', 'scheme'].includes(e.localName));
+    font.insertBefore(col, after || null);
+    fontsEl.appendChild(font);
+    fontsEl.setAttribute('count', fontsEl.children.length);
+    const nx = xf.cloneNode(true);
+    nx.setAttribute('fontId', fontsEl.children.length - 1);
+    nx.setAttribute('applyFont', '1');
+    cx.appendChild(nx);
+    cx.setAttribute('count', cx.children.length);
+    F.fonts.push(F.fonts[fid] || {});
+    F.xfs.push(fontsEl.children.length - 1);
+    F.dirty = true;
+    return (F.tint[key] = cx.children.length - 1);
+  }
+  function xTint(sh, ref, rgb) {
+    const c = sh.cell(ref);
+    if (c && rgb) c.setAttribute('s', xTintStyle(+(c.getAttribute('s') || 0), rgb));
+  }
   const XC = { red: 'FFFF0000', blue: 'FF0070C0', green: 'FF00B050', violet: 'FF7030A0' };
   const XKC = {
     tour: XC.blue,
@@ -2337,6 +2375,9 @@
       b = CXL.includes(e.k) ? (a != null ? Math.round((a + 0.000001) * 1e7) / 1e7 : null) : xTime(e.b);
     if (a != null) xNum(sh, C('J'), a);
     if (b != null) xNum(sh, C('K'), b);
+    // ganze Fahrt in der Farbe ihrer Art: auch km, Von und Bis
+    const kc = XKC[e.k];
+    if (kc) ['I', 'J', 'K'].forEach(c => xTint(sh, C(c), kc));
     return ok;
   }
   const xSchoolSheets = () => (xTpl ? xTpl.meta.filter(m => !xSpecial(m.name)) : []);
@@ -2865,6 +2906,7 @@
     await xKinder(X, warn, map);
     await xTank(X, warn);
     if (S.xliste) await xListe(X, map);
+    if (xFonts.dirty) X.docs['xl/styles.xml'] = xFonts.st;
     const ser = new XMLSerializer();
     for (const [p, d] of Object.entries(X.docs)) {
       if (!d) continue;
