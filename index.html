@@ -162,7 +162,7 @@ details[open] summary{margin-bottom:12px}
  .sti{grid-template-columns:auto minmax(0,1fr) 40px}.sti .cnt{grid-column:1/-1;grid-row:2}.sti input[data-sf=c]{grid-column:1/-1;grid-row:3}
 }
 </style></head><body><main id="root"></main>
-<script type="application/json" id="state">{"v":1,"updated":0,"month":"2026-11","fmt":"dez","profil":{"name":"","vorname":"","wohnort":"","auto":"","schule":""},"entries":[]}</script>
+<script type="application/json" id="state">{"v":1,"updated":0,"month":"","fmt":"dez","profil":{"name":"","vorname":"","wohnort":"","auto":"","schule":""},"entries":[]}</script>
 <script>/* jsPDF 2.5.1, MIT-Lizenz, eingebettet für Offline-Betrieb */
 /** @license
  *
@@ -733,7 +733,7 @@ const ORT=()=>{try{return localStorage.getItem('fahrrapport-ort')||'Cloud'}catch
 const mSync=()=>{try{return +localStorage.getItem('fahrrapport-msync')||0}catch(e){return 0}};
 const setMSync=v=>{try{localStorage.setItem('fahrrapport-msync',String(v))}catch(e){}};
 let mPending=null;
-const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker),MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),VER='0.20 · 15.12.2026';
+const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker),MOB=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),VER='0.21 · 18.12.2026';
 const MAN=()=>!FS||(MOB&&fhState!=='ok');
 let fh=null,fhName='',fhState='none',fBase=0,wT=null,fErr='',fConf=null,writing=false;
 const idb=(mode,fn)=>new Promise((res,rej)=>{let r;try{r=indexedDB.open('fahrrapport',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}};r.onerror=()=>rej(r.error)});
