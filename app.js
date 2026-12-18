@@ -25,6 +25,14 @@
    Dauer in Minuten.
    ============================================================================================ */
 
+  /** Meldung, wenn eine Bibliothek fehlt (Web-App: Datei nicht neben index.html hochgeladen). */
+  const LIBMSG = f =>
+    `Ein Programmteil fehlt: „${f}“ wurde nicht geladen. Bei der Web-App muss diese Datei neben index.html liegen – danach die Seite neu laden.`;
+  class LibError extends Error {
+    constructor(f) {
+      super(LIBMSG(f));
+    }
+  }
   const $ = s => document.querySelector(s),
     root = $('#root');
   const KEY = 'fahrrapport-v1';
@@ -661,7 +669,7 @@
   let mPending = null;
   const FS = !!(window.showSaveFilePicker && window.showOpenFilePicker),
     MOB = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),
-    VER = '0.23 · 18.12.2026';
+    VER = '0.24 · 18.12.2026';
   const MAN = () => !FS || (MOB && fhState !== 'ok');
   let fh = null,
     fhName = '',
@@ -1664,7 +1672,7 @@
   }
   function newPdf() {
     if (!window.jspdf) {
-      toast('PDF-Modul konnte nicht geladen werden – bitte Seite neu laden.');
+      toast(LIBMSG('jspdf.umd.min.js'));
       return null;
     }
     return new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
@@ -2023,6 +2031,7 @@
   };
   const xSerial = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5;
   async function xOpen(buf) {
+    if (!window.JSZip) throw new LibError('jszip.min.js');
     const zip = await JSZip.loadAsync(buf),
       P = new DOMParser(),
       rd = async p => {
@@ -2924,7 +2933,11 @@
           toast('Vorlage gespeichert: ' + f.name);
         })
         .catch(e =>
-          toast('Diese Datei ist keine passende Excel-Vorlage (' + ((e && e.message) || 'Fehler') + ').'),
+          toast(
+            e instanceof LibError
+              ? e.message
+              : 'Diese Datei ist keine passende Excel-Vorlage (' + ((e && e.message) || 'Fehler') + ').',
+          ),
         )
         .finally(() => {
           t.value = '';

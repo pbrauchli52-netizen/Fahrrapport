@@ -1,8 +1,8 @@
 /* Fahrrapport – Service Worker: hält das Tool für den Offline-Start bereit.
    Gespeichert werden nur die Dateien des Tools, nie Fahrten oder andere Eingaben. */
-const CACHE = 'fahrrapport-0.23';
-const FILES = ['./', 'index.html', 'app.js?v=0.23', 'style.css?v=0.23', 'lib/jspdf.umd.min.js?v=0.23',
-  'lib/jszip.min.js?v=0.23', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
+const CACHE = 'fahrrapport-0.24';
+const FILES = ['./', 'index.html', 'app.js?v=0.24', 'style.css?v=0.24', 'jspdf.umd.min.js?v=0.24',
+  'jszip.min.js?v=0.24', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
