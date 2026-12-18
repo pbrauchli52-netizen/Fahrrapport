@@ -2,7 +2,7 @@
 
 Ein kleines Werkzeug für Fahrerinnen und Fahrer im Schultransport: Fahrten Tag für Tag erfassen und am Monatsende den Rapport des Arbeitgebers ausfüllen – direkt im Browser, am Computer oder am Handy.
 
-**Web-App öffnen:** `https://<benutzername>.github.io/<repository>/`
+**Web-App öffnen:** `https://pbrauchli52-netizen.github.io/Fahrrapport/`
 
 ## Datenschutz
 
