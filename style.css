@@ -1,0 +1,1278 @@
+/*
+ * Fahrrapport – Gestaltung
+ * Vorbild ist das blaue Rapportheft: blauer Kopf mit Monat und Total, blaue Linien, hellblaue
+ * Schreibstreifen. Hell und dunkel über light-dark(); ab 900 px Breite zweispaltig, darunter einspaltig.
+ */
+
+/* ---- Farben und Grundschrift ---- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f6fb, #0a1220);
+  --card: light-dark(#fff, #101b2f);
+  --ink: light-dark(#0e2342, #e4ecf9);
+  --mut: light-dark(#5a6b85, #93a3bd);
+  --blue: light-dark(#1c64d4, #6aa4ff);
+  --top: light-dark(#1c64d4, #11336b);
+  --stripe: light-dark(#e0ebfa, #17294a);
+  --line: light-dark(#c6d6ee, #25385c);
+  --err: light-dark(#b4232c, #ff8a8f);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Barlow,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-inline: max(4vw, 14px);
+}
+
+/* ---- Kopfbereich: Monat, Total, Kennzahlen ---- */
+.top {
+  background: var(--top);
+  color: #fff;
+  padding-block: 22px 26px;
+}
+.topin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 28px;
+}
+.mnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+  justify-content: space-between;
+}
+.mnav > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mnav h1 {
+  margin: 0 6px;
+  font:
+    700 clamp(28px, 4.2vw, 44px)/1.05 "Barlow Semi Condensed",
+    Barlow,
+    sans-serif;
+  white-space: nowrap;
+}
+.nb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff66;
+  background: transparent;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nb:hover {
+  background: #ffffff1f;
+}
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.bignum {
+  font:
+    700 clamp(54px, 9vw, 88px)/0.95 "Barlow Semi Condensed",
+    Barlow,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-size: 18px;
+  opacity: 0.85;
+}
+.kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 0;
+}
+.kpis div {
+  display: flex;
+  flex-direction: column;
+}
+.kpis dt {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.kpis dd {
+  margin: 0;
+  font:
+    700 26px/1.1 "Barlow Semi Condensed",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.status {
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.mst {
+  flex-basis: 100%;
+}
+.status label {
+  background: #fff;
+  color: #1c64d4;
+  border-radius: 99px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.status button {
+  background: #fff;
+  color: #1c64d4;
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+.rule {
+  height: 16px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--stripe) 0 6px,
+    transparent 6px 10px
+  );
+}
+
+/* ---- Seitenaufbau: links Eingabe und Liste, rechts Übersicht ---- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 22px 60px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+}
+h2 {
+  font:
+    700 20px/1.2 "Barlow Semi Condensed",
+    sans-serif;
+  margin: 0 0 12px;
+  color: var(--blue);
+}
+.hint {
+  color: var(--mut);
+  font-size: 14px;
+  margin: -6px 0 12px;
+}
+
+/* ---- Eingabefelder ---- */
+.qrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.f {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.f.date {
+  flex: 0 0 220px;
+}
+.f.tr {
+  flex: 1 1 230px;
+}
+.f.sc {
+  flex: 1 1 180px;
+}
+.f.km {
+  flex: 0 0 78px;
+}
+.f.t {
+  flex: 1 0 104px;
+  max-width: 130px;
+}
+input {
+  height: 44px;
+  font-size: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 0 10px;
+  background: var(--bg);
+  width: 100%;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 2.5px solid var(--blue);
+  outline-offset: 1px;
+}
+.dwrap {
+  display: flex;
+  gap: 4px;
+}
+.dwrap button {
+  flex: 0 0 36px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 18px;
+}
+.btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 0;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pri {
+  background: var(--blue);
+  color: #fff;
+}
+.err {
+  color: var(--err);
+  font-size: 14px;
+  margin: 8px 0 0;
+  min-height: 0;
+}
+
+/* ---- Fahrt-Vorlagen ---- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.chipw {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  max-width: 100%;
+}
+.chipw:hover {
+  border-color: var(--blue);
+}
+.chip {
+  border: 0;
+  border-radius: 99px 0 0 99px;
+  padding: 6px 6px 6px 14px;
+  min-height: 40px;
+  font-size: 14px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.rx {
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  width: 38px;
+  border-radius: 0 99px 99px 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.rx:hover {
+  color: var(--err);
+  background: var(--stripe);
+}
+.rx svg {
+  width: 15px;
+  height: 15px;
+}
+.chips .lnk {
+  padding: 8px 4px;
+}
+.chip small {
+  color: var(--mut);
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* ---- Liste der Fahrten (Rapportblatt) ---- */
+.sheet {
+  background: var(--card);
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.shh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 206px 56px 84px;
+  gap: 6px;
+  padding: 8px 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--blue);
+  border-bottom: 2px solid var(--blue);
+}
+.dh {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+  font:
+    700 16px "Barlow Semi Condensed",
+    sans-serif;
+  color: var(--blue);
+  border-top: 1.5px solid var(--blue);
+}
+.day:first-child .dh {
+  border-top: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 72px 118px 12px 118px minmax(0, 1fr) 40px 40px;
+  gap: 4px 6px;
+  align-items: center;
+  padding: 6px 10px;
+}
+.row input.rt {
+  background: linear-gradient(transparent 62%, var(--stripe) 62%);
+}
+.row .rt {
+  grid-column: 1/5;
+  font-weight: 500;
+}
+.row .rs {
+  grid-column: 5/-1;
+  color: var(--blue);
+  font-weight: 600;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.row input {
+  background: transparent;
+  border-color: transparent;
+  padding: 0 6px;
+}
+.row input:hover {
+  border-color: var(--line);
+}
+.row .rk {
+  text-align: right;
+  padding-right: 26px;
+  background: transparent;
+}
+.kmw {
+  position: relative;
+}
+.kmw::after {
+  content: "km";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mut);
+  font-size: 14px;
+  pointer-events: none;
+}
+.dash {
+  text-align: center;
+  color: var(--mut);
+}
+.stw {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 0 0 4px;
+}
+
+/* ---- Stationen ---- */
+.stc {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 14px;
+  background: var(--card);
+  cursor: pointer;
+  min-height: 32px;
+}
+.stc.x {
+  color: var(--err);
+  font-weight: 600;
+  border-color: var(--err);
+  background: light-dark(#fdecee, #3a1a20);
+}
+.stc.z {
+  color: #0070c0;
+  border-color: #0070c0;
+  background: light-dark(#e6f1fb, #14263d);
+  font-weight: 600;
+}
+.sti.z input[data-sf="n"] {
+  color: #0070c0;
+  font-weight: 600;
+}
+.xb.z {
+  background: #0070c0;
+  border-color: #0070c0;
+  color: #fff;
+}
+.kd {
+  height: 36px;
+  font-size: 14px;
+  width: auto;
+  max-width: 100%;
+  padding: 0 6px;
+  border-color: var(--line);
+}
+.row input.chw {
+  height: 36px;
+  font-size: 14px;
+  width: 150px;
+  padding: 0 8px;
+  border-color: #0070c0;
+  color: #0070c0;
+  font-weight: 600;
+}
+.row[data-k] {
+  box-shadow: inset 5px 0 0 var(--kc);
+}
+.row[data-k="tour"] {
+  --kc: #0070c0;
+}
+.row[data-k="extra"] {
+  --kc: #00b050;
+}
+.row[data-k="divers"] {
+  --kc: #7030a0;
+}
+.row[data-k="ausgefallen"],
+.row[data-k="anderer"],
+.row[data-k="schulfrei"] {
+  --kc: #e00000;
+}
+.row[data-k="ausgefallen"] .rt,
+.row[data-k="anderer"] .rt,
+.row[data-k="schulfrei"] .rt {
+  color: var(--err);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--mut);
+  margin-top: 10px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.f.kq {
+  flex: 1 1 220px;
+}
+.stc .cm {
+  display: inline-block;
+  margin-left: 5px;
+  font-style: italic;
+  text-decoration: none;
+}
+.stb {
+  background: none;
+  border: 0;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0 4px;
+  text-decoration: underline;
+}
+.stp {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px dashed var(--blue);
+  border-radius: 8px;
+  background: var(--card);
+  margin: 2px 0 6px;
+}
+.stp h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--blue);
+}
+.sti {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 92px minmax(0, 1.2fr) 40px;
+  gap: 6px;
+  align-items: center;
+}
+.cnt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.cnt input {
+  height: 40px;
+  width: 52px;
+  padding: 0 6px;
+  text-align: center;
+}
+.cnt.red input {
+  color: var(--err);
+  font-weight: 700;
+  border-color: var(--err) !important;
+}
+.stc .rc {
+  color: var(--err);
+  font-weight: 700;
+}
+.xsg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+}
+.xsg label {
+  gap: 2px;
+}
+.xck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 0 0 12px;
+  cursor: pointer;
+}
+.xck input {
+  width: 20px;
+  height: 20px;
+}
+.stp input {
+  border-color: var(--line) !important;
+  background: var(--bg) !important;
+}
+.sti.x input[data-sf="n"] {
+  color: var(--err);
+  font-weight: 600;
+}
+.xb {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.xb[aria-pressed="true"] {
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+}
+.sadd {
+  display: flex;
+  gap: 6px;
+}
+.sadd button {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--blue);
+  background: transparent;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.f.stq {
+  flex: 1 1 100%;
+}
+.dur {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ib {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.ib:hover {
+  background: var(--stripe);
+  color: var(--blue);
+}
+.ib.del:hover {
+  color: var(--err);
+}
+.ib svg {
+  width: 18px;
+  height: 18px;
+}
+.empty {
+  padding: 34px 20px;
+  color: var(--mut);
+  text-align: center;
+}
+
+/* ---- Monatsübersicht (Kalender) ---- */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.wd {
+  font-size: 13px;
+  color: var(--mut);
+  text-align: center;
+}
+.cd {
+  min-height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 3px 5px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+}
+.cd.on {
+  background: var(--stripe);
+  color: var(--ink);
+  border-color: transparent;
+}
+.cd .h {
+  margin-top: auto;
+  font-weight: 700;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.cd.sel {
+  outline: 2.5px solid var(--blue);
+  outline-offset: -1px;
+}
+.cd.we .n {
+  opacity: 0.55;
+}
+.calsum {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.exp {
+  display: grid;
+  gap: 10px;
+}
+.sl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.sl li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-left: 5px solid var(--blue);
+  border-radius: 8px;
+}
+.sl b {
+  overflow-wrap: anywhere;
+}
+.sl small {
+  color: var(--mut);
+  font-size: 14px;
+  grid-column: 1;
+}
+.sl button {
+  grid-row: 1/3;
+  grid-column: 2;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sh {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+/* ---- Speicherort, Excel, Monat abschliessen, PDF ---- */
+.fc {
+  border-color: var(--blue);
+  border-width: 2px;
+}
+.fc p {
+  margin: 0 0 10px;
+}
+.fc .ok {
+  font-weight: 600;
+}
+.fbtn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fbtn button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--blue);
+  background: transparent;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.fbtn button.pri {
+  background: var(--blue);
+  color: #fff;
+}
+.warn {
+  color: var(--err);
+  font-weight: 600;
+}
+fieldset.lockfs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+fieldset.lockfs:disabled .row {
+  opacity: 0.8;
+}
+.lockb {
+  display: inline-block;
+  font:
+    600 13px Barlow,
+    sans-serif;
+  background: #fff;
+  color: #1c64d4;
+  border-radius: 99px;
+  padding: 3px 10px;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.chk {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: light-dark(#fff6e0, #33290f);
+}
+.chk.ok {
+  background: light-dark(#e8f6ec, #13301d);
+}
+.chk ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.chk li {
+  margin: 2px 0;
+}
+.lockbox {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.xm {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.xm label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.xm b {
+  color: var(--ink);
+  font-size: 15px;
+}
+select {
+  height: 44px;
+  font-size: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 0 8px;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+}
+.xw {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: light-dark(#fdecee, #3a1a20);
+  font-size: 14px;
+}
+.xw ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.fc ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.fc li {
+  margin: 2px 0;
+}
+.fbtn label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ort {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.exp > button,
+#pdfAll {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  border-left: 5px solid var(--blue);
+  background: transparent;
+  cursor: pointer;
+}
+.exp > button:hover,
+#pdfAll:hover {
+  background: var(--stripe);
+}
+.exp b {
+  font-size: 16px;
+}
+.exp small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.seg span {
+  flex-basis: 100%;
+}
+.seg button {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.bk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.lnk {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 30px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary h2 {
+  display: inline;
+  margin: 0;
+}
+summary::after {
+  content: " ▾";
+  color: var(--blue);
+}
+details[open] summary {
+  margin-bottom: 12px;
+}
+.pf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* ---- Hinweis unten ---- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  z-index: 9;
+  max-width: calc(100vw - 24px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.toast[hidden] {
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+}
+.toast button {
+  background: none;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
+
+/* ---- Reiter „Fahrten“ und „Tanken“ ---- */
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding-top: 18px;
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: 1.5px solid var(--blue);
+  background: transparent;
+  color: var(--blue);
+  font:
+    700 17px "Barlow Semi Condensed",
+    Barlow,
+    sans-serif;
+  cursor: pointer;
+}
+.tabs button small {
+  font:
+    600 13px Barlow,
+    sans-serif;
+  background: var(--stripe);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.tabs button[aria-pressed="true"] small {
+  background: #ffffff33;
+  color: #fff;
+}
+.grid {
+  padding-top: 16px;
+}
+
+/* ---- Reiter „Tanken“ ---- */
+fieldset.tg {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
+  padding: 4px 10px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+fieldset.tg legend {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--blue);
+  padding: 0 4px;
+}
+fieldset.tg .f {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+.trow {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 96px minmax(0, 1.3fr) 40px;
+  gap: 6px 8px;
+  align-items: end;
+  padding: 10px 10px 12px;
+}
+.trow + .trow {
+  border-top: 1.5px solid var(--blue);
+}
+.tl {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  color: var(--mut);
+  min-width: 0;
+}
+.tl input {
+  height: 38px;
+  font-size: 15px;
+  padding: 0 8px;
+}
+.tl-km input,
+.tl-l input,
+.tl-p input,
+.tl-pk input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tl-w {
+  grid-column: 1;
+}
+.tl-p {
+  grid-column: 2;
+}
+.tl-pk {
+  grid-column: 3;
+}
+.tl-b {
+  grid-column: 4/-1;
+}
+.tcalc {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: var(--mut);
+  padding-bottom: 4px;
+  line-height: 1.25;
+}
+.tcalc b {
+  color: #7030a0;
+  font-variant-numeric: tabular-nums;
+}
+.tcalc.bad span {
+  color: var(--err);
+  font-weight: 700;
+}
+.trow .ib {
+  align-self: end;
+}
+.tsum {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.tsum div {
+  display: flex;
+  flex-direction: column;
+}
+.tsum dt {
+  font-size: 13px;
+  color: var(--mut);
+}
+.tsum dd {
+  margin: 0;
+  font:
+    700 20px/1.2 "Barlow Semi Condensed",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Schmale Bildschirme ---- */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .shh {
+    display: none;
+  }
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 40px 40px;
+  }
+  .dash {
+    display: none;
+  }
+  .row .rt {
+    grid-column: 1/4;
+    grid-row: 1;
+  }
+  .row .dur {
+    grid-column: 4/6;
+    grid-row: 1;
+    padding-right: 8px;
+  }
+  .row .rs {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .row input[type="time"] {
+    padding: 0 4px;
+  }
+  .mnav h1 {
+    font-size: 28px;
+  }
+  .f.date {
+    flex: 1 1 100%;
+  }
+  .f.t {
+    max-width: none;
+  }
+  .btn.pri {
+    flex: 1 1 100%;
+  }
+  .pf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+  .trow .tl-d {
+    grid-column: 1/3;
+  }
+  .trow .tl-km {
+    grid-column: 1;
+  }
+  .trow .tl-l {
+    grid-column: 2;
+  }
+  .trow .tcalc {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 12px;
+  }
+  .trow .tl-w {
+    grid-column: 1;
+  }
+  .trow .tl-p {
+    grid-column: 2;
+  }
+  .trow .tl-pk {
+    grid-column: 1;
+  }
+  .trow .tl-b {
+    grid-column: 2/-1;
+  }
+  .trow .ib {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  fieldset.tg {
+    flex-basis: 100%;
+  }
+  .sti {
+    grid-template-columns: auto minmax(0, 1fr) 40px;
+  }
+  .sti .cnt {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .sti input[data-sf="c"] {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+}
